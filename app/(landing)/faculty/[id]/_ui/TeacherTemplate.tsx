@@ -161,7 +161,6 @@ export default function TeacherTemplate({
     { label: "Publications", value: publications.length, icon: BookText },
     { label: "Awards", value: awards.length, icon: Award },
     { label: "Memberships", value: memberships.length, icon: Building2 },
-    { label: "Positions", value: experiences.length, icon: Briefcase },
   ].filter((stat) => stat.value > 0);
 
   return (
@@ -169,63 +168,82 @@ export default function TeacherTemplate({
       {/* Hero Header */}
       <section className="relative h-44 w-full overflow-hidden bg-[#1e3a8a] md:h-60">
         <Image
-          src="/images/faculty-hero-bg.jpg"
+          src="/images/pciu.png"
           alt=""
           fill
           preload
           sizes="100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-[#1e3a8a]/95 via-[#1e3a8a]/75 to-[#0ea5e9]/45" />
-        <div className="absolute inset-0 bg-linear-to-t from-[#1e3a8a]/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#1e3a8a]/70 via-transparent to-transparent" />
       </section>
 
       {/* Main Profile Info */}
       <div className="container relative z-10 mx-auto -mt-24 px-4 md:-mt-28">
-        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.45)] md:p-8">
-          <div className="flex flex-col gap-7 md:flex-row md:items-start">
-            <div className="shrink-0 self-center md:self-auto">
-              <Avatar className="aspect-3/4 h-auto w-32 overflow-hidden rounded-2xl border-4 border-white bg-slate-100 text-slate-400 shadow-lg after:hidden sm:w-36 md:w-40">
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_24px_60px_-30px_rgba(15,23,42,0.45)]">
+          <div className="h-1.5 bg-linear-to-r from-[#1e3a8a] via-[#0ea5e9] to-[#1e3a8a]" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#0ea5e9]/8 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute right-6 top-8 hidden size-28 bg-[radial-gradient(#1e3a8a_1px,transparent_1px)] bg-size-[12px_12px] opacity-[0.12] md:block"
+          />
+
+          <div className="relative flex flex-col items-center gap-7 p-6 md:flex-row md:items-center md:gap-10 md:p-8 lg:p-10">
+            <div className="relative shrink-0">
+              <div
+                aria-hidden
+                className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-2xl bg-linear-to-br from-[#1e3a8a] to-[#0ea5e9]"
+              />
+              <Avatar className="relative aspect-3/4 h-auto w-32 overflow-hidden rounded-2xl border-4 border-white bg-slate-100 text-slate-400 shadow-lg after:hidden sm:w-36 md:w-44">
                 <AvatarImage
                   src={getMediaUrl(teacher.imageUrl) || ""}
                   alt={teacher.name}
-                  className="size-full rounded-2xl object-cover"
+                  className="size-full rounded-xl object-cover"
                 />
-                <AvatarFallback className="size-full rounded-2xl bg-linear-to-br from-[#1e3a8a] to-[#0ea5e9] font-heading text-4xl font-bold text-white">
+                <AvatarFallback className="size-full rounded-xl bg-linear-to-br from-[#1e3a8a] to-[#0ea5e9] font-heading text-4xl font-bold text-white">
                   {getInitials(teacher.name)}
                 </AvatarFallback>
               </Avatar>
             </div>
 
-            <div className="min-w-0 flex-1 space-y-3 text-center md:text-left">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0ea5e9]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0c7bb3]">
-                  <Building2 className="size-3.5" />
-                  {teacher.department?.name ?? "Faculty"}
-                </span>
-                <h1 className="mt-3 font-heading text-2xl font-bold leading-tight text-[#1e3a8a] md:text-4xl">
-                  {teacher.name}
-                </h1>
-                <p className="mt-1 text-base font-semibold text-[#0ea5e9] md:text-lg">
+            <div className="min-w-0 flex-1 text-center md:text-left">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0ea5e9]/20 bg-[#0ea5e9]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0c7bb3]">
+                <Building2 className="size-3.5" />
+                {teacher.department?.name ?? "Faculty"}
+              </span>
+
+              <h1 className="mt-4 font-heading text-3xl font-bold leading-tight tracking-tight text-[#1e3a8a] md:text-[2.75rem]">
+                {teacher.name}
+              </h1>
+
+              {teacher.designation && (
+                <p className="mt-2 inline-flex items-center gap-2.5 text-base font-semibold text-[#0ea5e9] md:text-lg">
+                  <span className="h-0.5 w-6 rounded-full bg-[#0ea5e9]" />
                   {teacher.designation}
                 </p>
-                {teacher.department?.faculty?.name && (
-                  <p className="mt-0.5 text-sm text-slate-500">
-                    {teacher.department.faculty.name}
-                  </p>
-                )}
-              </div>
+              )}
 
-              {(teacher.office || teacher.isStudyLeave) && (
-                <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+              {(teacher.department?.faculty?.name ||
+                teacher.office ||
+                teacher.isStudyLeave) && (
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500 md:justify-start">
+                  {teacher.department?.faculty?.name && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <GraduationCap className="size-4 text-[#0ea5e9]" />
+                      {teacher.department.faculty.name}
+                    </span>
+                  )}
                   {teacher.office && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
-                      <MapPin className="size-3.5 text-[#0ea5e9]" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="size-4 text-[#0ea5e9]" />
                       {teacher.office}
                     </span>
                   )}
                   {teacher.isStudyLeave && (
-                    <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
+                    <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
                       On study leave
                       {teacher.leavePeriod ? ` · ${teacher.leavePeriod}` : ""}
                     </span>
@@ -234,7 +252,7 @@ export default function TeacherTemplate({
               )}
 
               {socials.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1 md:justify-start">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2 md:justify-start">
                   {socials.map(({ href, label, Icon }) => (
                     <Link
                       key={label}
@@ -243,7 +261,7 @@ export default function TeacherTemplate({
                       rel="noopener noreferrer"
                       aria-label={label}
                       title={label}
-                      className="flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0ea5e9] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]/40"
+                      className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0ea5e9] hover:bg-[#0ea5e9] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]/40"
                     >
                       <Icon className="size-4" />
                     </Link>
@@ -254,17 +272,17 @@ export default function TeacherTemplate({
           </div>
 
           {stats.length > 0 && (
-            <div className="mt-7 grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-4">
+            <div className="relative grid auto-cols-fr grid-flow-col divide-x divide-slate-200/70 border-t border-slate-200/70 bg-slate-50/70">
               {stats.map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="flex items-center gap-3 rounded-xl bg-slate-50/80 px-3 py-2.5"
+                  className="group flex flex-col items-center justify-center gap-2 px-3 py-4 sm:flex-row sm:gap-3 sm:py-5"
                 >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#0ea5e9] shadow-sm">
-                    <Icon className="size-4" />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0ea5e9] shadow-sm ring-1 ring-slate-200/70 transition-colors duration-200 group-hover:bg-[#0ea5e9] group-hover:text-white">
+                    <Icon className="size-4.5" />
                   </span>
-                  <div className="min-w-0">
-                    <p className="font-heading text-lg font-bold leading-none text-[#1e3a8a] tabular-nums">
+                  <div className="min-w-0 text-center sm:text-left">
+                    <p className="font-heading text-xl font-bold leading-none text-[#1e3a8a] tabular-nums">
                       {value}
                     </p>
                     <p className="mt-1 truncate text-[11px] font-medium uppercase tracking-wide text-slate-500">
