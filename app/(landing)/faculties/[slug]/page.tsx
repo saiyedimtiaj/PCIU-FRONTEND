@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Target,
@@ -25,7 +24,7 @@ const FACULTY_CONFIG: Record<
   "faculty-of-business-studies": {
     icon: "building",
     shortName: "Business Studies",
-    order: 1,
+    order: 2,
   },
   "faculty-of-humanities-social-sciences-and-law": {
     icon: "book-open",
@@ -35,7 +34,7 @@ const FACULTY_CONFIG: Record<
   "faculty-of-science-and-engineering": {
     icon: "microscope",
     shortName: "Science & Eng.",
-    order: 3,
+    order: 1,
   },
 };
 
@@ -124,17 +123,18 @@ export default async function FacultyDetailPage({
             Explore academic excellence across diverse disciplines at Port City
             International University
           </p>
+
+          {augmentedFaculties.length > 0 && (
+            <div className="mt-6 sm:mt-8">
+              <FacultySidebar
+                faculties={augmentedFaculties}
+                activeSlug={slug}
+                onDark
+              />
+            </div>
+          )}
         </div>
       </section>
-
-      {/* Faculty Navigation Bar (Pill design for all devices) */}
-      {augmentedFaculties.length > 0 && (
-        <div className="border-b border-border/60 bg-white py-4 shadow-2xs">
-          <div className="container mx-auto px-4 sm:px-6">
-            <FacultySidebar faculties={augmentedFaculties} activeSlug={slug} />
-          </div>
-        </div>
-      )}
 
       {/* Main Content */}
       <section className="py-10 sm:py-12 md:py-16">

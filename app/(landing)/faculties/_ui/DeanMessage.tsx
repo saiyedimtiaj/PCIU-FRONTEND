@@ -76,12 +76,6 @@ export function DeanMessage({
 
             {/* Main card */}
             <div className="relative rounded-[26px] bg-white p-3 shadow-[0_25px_70px_rgba(8,47,103,0.13)] sm:p-4">
-              {/* Gold corner - top right */}
-              <div className="absolute right-5 top-5 z-20 h-20 w-20 rounded-tr-2xl border-r-4 border-t-4 border-accent" />
-
-              {/* Gold corner - bottom left */}
-              <div className="absolute bottom-24.5 left-5 z-20 h-14 w-14 rounded-bl-2xl border-b-4 border-l-4 border-accent" />
-
               {/* Photo */}
               <div className="group relative aspect-5/4 overflow-hidden rounded-[21px] bg-[#EEF5FC]">
                 {photoUrl ? (
@@ -90,7 +84,7 @@ export function DeanMessage({
                     alt={`${dean.name} - ${dean.designation}`}
                     fill
                     sizes="(min-width: 1024px) 300px, (min-width: 768px) 280px, 90vw"
-                    className="object-contain object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center font-heading text-5xl font-bold text-slate-300">
@@ -98,6 +92,12 @@ export function DeanMessage({
                   </div>
                 )}
                 <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#082F67]/15 via-transparent to-transparent" />
+
+                {/* Gold corner - top right (flush with photo edge) */}
+                <div className="pointer-events-none absolute right-0 top-0 z-20 h-16 w-16 rounded-tr-[21px] border-r-4 border-t-4 border-accent" />
+
+                {/* Gold corner - bottom left (flush with photo edge) */}
+                <div className="pointer-events-none absolute bottom-0 left-0 z-20 h-12 w-12 rounded-bl-[21px] border-b-4 border-l-4 border-accent" />
               </div>
 
               {/* Name / designation */}

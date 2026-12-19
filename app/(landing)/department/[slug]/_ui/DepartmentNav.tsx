@@ -73,7 +73,7 @@ export function DepartmentNav({
               className={cn(
                 "items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors",
                 activeSection === id
-                  ? "bg-accent/40 text-black border-l-4 border-accent font-medium"
+                  ? "bg-primary/20 text-primary border-l-4 border-primary font-medium"
                   : "text-muted-foreground hover:bg-muted",
                 isHiddenOnMobile ? "hidden lg:flex" : "flex"
               )}
