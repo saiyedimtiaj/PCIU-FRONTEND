@@ -42,9 +42,20 @@ export default function DepartmentTemplate({
 
   return (
     <div className="min-h-screen bg-slate-50/50">
-      {/* Hero */}
-      <section className="relative bg-[#2B355A] pt-16 md:pt-24 pb-28 md:pb-36 overflow-hidden">
-        <div className="container relative z-10 mx-auto px-4">
+      {/* Hero — the cover and the text share one grid cell, so the section is
+          as tall as whichever needs more room. The cover keeps its uploaded
+          1200x500 ratio at full width, so it is never cropped; where the text
+          is taller (small screens) the photo fades into the background. */}
+      <section className="grid bg-[#2B355A]">
+        <div className="relative col-start-1 row-start-1 aspect-12/5 w-full self-start mask-b-from-80%">
+          <Image
+            src={getMediaUrl(content.image) || "/images/hero-campus.jpg"}
+            alt="hero background"
+            fill
+            className="object-cover opacity-20"
+          />
+        </div>
+        <div className="container relative z-10 col-start-1 row-start-1 mx-auto self-center px-4 pt-16 pb-28 md:pt-24 md:pb-36">
           <div className="max-w-3xl">
             <span className="inline-block bg-accent text-black text-xs font-bold px-3 py-1 rounded-full mb-6">
               {content.hero.badge}
@@ -66,12 +77,6 @@ export default function DepartmentTemplate({
             </div>
           </div>
         </div>
-        <Image
-          src={getMediaUrl(content.image) || "/images/hero-campus.jpg"}
-          alt="hero background"
-          fill
-          className="object-cover opacity-20"
-        />
       </section>
 
       {/* Stats Cards - Overlapping Hero */}
