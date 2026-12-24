@@ -214,7 +214,10 @@ export default function DepartmentTemplate({
                       <span className="absolute -top-6 -left-4 font-serif text-7xl text-[#0ea5e9]/15 font-bold leading-none select-none">
                         “
                       </span>
-                      <ChairmanMessage bio={content.chairman.bio} />
+                      <ChairmanMessage
+                        bio={content.chairman.bio}
+                        profileHref={`/faculty/${content.chairman.id}`}
+                      />
                     </div>
                   </div>
                 </div>
@@ -313,10 +316,10 @@ export default function DepartmentTemplate({
                             {fee.credit}
                           </td>
                           <td className="px-4 py-3 text-slate-600">
-                            ৳ {fee.perCreditAmount}
+                            {fee.perCreditAmount}
                           </td>
                           <td className="px-4 py-3 font-semibold text-[#0ea5e9]">
-                            ৳ {fee.totalFees.toLocaleString()}
+                            {fee.totalFees.toLocaleString()}
                           </td>
                         </tr>
                       ))}

@@ -14,6 +14,8 @@ export interface DepartmentStat {
 }
 
 export interface DepartmentChairman {
+  /** Teacher id — links to the public profile at /faculty/[id]. */
+  id: number;
   name: string;
   designation: string;
   imageUrl?: string;
@@ -166,6 +168,7 @@ export interface ApiDepartmentResponse {
     id: number;
   };
   chairman: {
+    id: number;
     name: string;
     designation: string;
     bio: string;
