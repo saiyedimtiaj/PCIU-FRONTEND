@@ -20,6 +20,9 @@ import { formatEventDateTime } from "@/lib/event-format";
 import { formatNoticeDate, getNoticeDateParts } from "@/lib/notice-date";
 import StatCounter from "@/app/(landing)/_ui/StatCounter";
 
+/** Events and notices are a preview here; their "All …" links open the full lists. */
+const PREVIEW_LIMIT = 2;
+
 export default function DepartmentTemplate({
   content,
 }: {
@@ -462,7 +465,7 @@ export default function DepartmentTemplate({
 
               {content.events && content.events.length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {content.events.map((event) => {
+                  {content.events.slice(0, PREVIEW_LIMIT).map((event) => {
                     const coverImage = getMediaUrl(event.coverImageUrl);
                     const eventHref = event.slug
                       ? `/events/${event.slug}`
@@ -565,7 +568,7 @@ export default function DepartmentTemplate({
 
               {content.notices && content.notices.length > 0 ? (
                 <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                  {content.notices.map((notice) => {
+                  {content.notices.slice(0, PREVIEW_LIMIT).map((notice) => {
                     const dateParts = getNoticeDateParts(notice.date);
 
                     return (
