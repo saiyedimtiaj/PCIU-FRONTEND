@@ -1,11 +1,5 @@
 import Link from "next/link";
-import {
-  GraduationCap,
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-} from "lucide-react";
+import { GraduationCap, ArrowRight, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { DepartmentContent } from "@/types/department";
@@ -13,10 +7,10 @@ import { DepartmentNav } from "./DepartmentNav";
 import { FacultyCarousel } from "./FacultyCarousel";
 import { ChairmanMessage } from "./ChairmanMessage";
 import { ChaseBorder } from "@/components/shared/ChaseBorder";
+import EventCard from "@/components/shared/EventCard";
 import Image from "next/image";
 import { getInitials } from "@/lib/utils";
 import { getMediaUrl } from "@/lib/utils/media";
-import { formatEventDateTime } from "@/lib/event-format";
 import { formatNoticeDate, getNoticeDateParts } from "@/lib/notice-date";
 import StatCounter from "@/app/(landing)/_ui/StatCounter";
 
@@ -383,21 +377,20 @@ export default function DepartmentTemplate({
 
             {/* Faculty members */}
             <section id="faculty" className="scroll-mt-24">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                <h2 className="font-heading font-bold text-2xl text-[#1e3a8a] uppercase pb-2 border-b-4 border-[#0ea5e9] inline-block m-0">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#0ea5e9] pb-2">
+                <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#1e3a8a] uppercase">
                   Faculty Members
                 </h2>
                 {content.facultyMembers.length > 0 && (
                   <Link
                     href={`/department/${content.slug}/teachers`}
-                    className="group w-fit inline-flex items-center gap-3 rounded-full border border-[#0ea5e9]/40 bg-white/80 py-1.5 pl-5 pr-1.5 shadow-[0_6px_20px_rgba(8,47,103,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1e3a8a] hover:bg-white hover:shadow-[0_10px_28px_rgba(8,47,103,0.14)] shrink-0"
+                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0ea5e9] transition-colors hover:text-[#1e3a8a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"
                   >
-                    <span className="font-heading text-sm font-semibold tracking-wide text-[#1e3a8a] transition-colors duration-300 sm:text-base">
-                      View All Faculty
-                    </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0ea5e9] text-white shadow-[0_4px_12px_rgba(14,165,233,0.25)] transition-all duration-300 group-hover:bg-[#1e3a8a] group-hover:shadow-[0_5px_16px_rgba(30,58,138,0.25)]">
-                      <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </span>
+                    View all faculty
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
                   </Link>
                 )}
               </div>
@@ -448,7 +441,7 @@ export default function DepartmentTemplate({
             {/* Department Events — fetched from /department/events/:id */}
             <section id="events" className="scroll-mt-24">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#0ea5e9] pb-2">
-                <h2 className="font-heading font-bold text-2xl text-[#1e3a8a] uppercase">
+                <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#1e3a8a] uppercase">
                   Department Events
                 </h2>
                 <Link
@@ -464,80 +457,27 @@ export default function DepartmentTemplate({
               </div>
 
               {content.events && content.events.length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {content.events.slice(0, PREVIEW_LIMIT).map((event) => {
-                    const coverImage = getMediaUrl(event.coverImageUrl);
-                    const eventHref = event.slug
-                      ? `/events/${event.slug}`
-                      : "/events";
-
-                    return (
-                      <Link
-                        key={event.id}
-                        href={eventHref}
-                        className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0ea5e9]/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0ea5e9]"
-                      >
-                        <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
-                          {coverImage ? (
-                            <Image
-                              src={coverImage}
-                              alt={event.title}
-                              fill
-                              sizes="(min-width: 640px) 45vw, 100vw"
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-slate-400">
-                              <CalendarDays
-                                aria-hidden="true"
-                                className="h-8 w-8"
-                              />
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex flex-1 flex-col p-4">
-                          {(event.badgeLabel || event.category) && (
-                            <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-wider text-[#0ea5e9]">
-                              {event.badgeLabel ?? event.category}
-                            </span>
-                          )}
-                          <h3 className="line-clamp-2 font-heading font-bold text-[#1e3a8a] transition-colors group-hover:text-[#0ea5e9]">
-                            {event.title}
-                          </h3>
-                          {event.summary && (
-                            <p className="mt-2 line-clamp-2 text-sm text-slate-600">
-                              {event.summary}
-                            </p>
-                          )}
-                          <div className="mt-3 flex flex-col gap-1 text-xs text-slate-500">
-                            <span className="flex items-center gap-1.5">
-                              <Clock3
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 shrink-0"
-                              />
-                              <span className="line-clamp-1">
-                                {formatEventDateTime(
-                                  event.startDateTime,
-                                  event.allDay,
-                                )}
-                              </span>
-                            </span>
-                            {event.location && (
-                              <span className="flex items-center gap-1.5">
-                                <MapPin
-                                  aria-hidden="true"
-                                  className="h-3.5 w-3.5 shrink-0"
-                                />
-                                <span className="line-clamp-1">
-                                  {event.location}
-                                </span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                <div className="grid gap-3">
+                  {content.events.slice(0, PREVIEW_LIMIT).map((event) => (
+                    <EventCard
+                      key={event.id}
+                      event={{
+                        id: event.id,
+                        title: event.title,
+                        slug: event.slug,
+                        description: event.summary,
+                        category: event.category,
+                        badgeLabel: event.badgeLabel,
+                        startDateTime: event.startDateTime,
+                        endDateTime: event.endDateTime,
+                        allDay: event.allDay,
+                        location: event.location,
+                        coverImageUrl: getMediaUrl(event.coverImageUrl),
+                        isActive: true,
+                      }}
+                      compact
+                    />
+                  ))}
                 </div>
               ) : (
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -551,7 +491,7 @@ export default function DepartmentTemplate({
             {/* Department Notices — fetched from /department/notices/:id */}
             <section id="notices" className="scroll-mt-24">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#0ea5e9] pb-2">
-                <h2 className="font-heading font-bold text-2xl text-[#1e3a8a] uppercase">
+                <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#1e3a8a] uppercase">
                   Department Notices
                 </h2>
                 <Link
