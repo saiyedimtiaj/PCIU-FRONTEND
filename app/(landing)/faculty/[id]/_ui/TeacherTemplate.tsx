@@ -179,7 +179,7 @@ export default function TeacherTemplate({
       </section>
 
       {/* Main Profile Info */}
-      <div className="container relative z-10 mx-auto -mt-24 px-4 md:-mt-28">
+      <div className="container relative z-10 mx-auto -mt-24 max-w-4xl px-4 md:-mt-28">
         <div className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-[0_24px_60px_-30px_rgba(15,23,42,0.45)]">
           <div className="h-1.5 bg-linear-to-r from-[#1e3a8a] via-[#0ea5e9] to-[#1e3a8a]" />
           <div
