@@ -28,7 +28,7 @@ export function FacultySidebar({
   return (
     <nav
       aria-label="Select a faculty"
-      className="flex items-center justify-start sm:justify-center gap-2.5 sm:gap-3 overflow-x-auto py-1 px-1 scrollbar-none"
+      className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 py-1 px-1"
     >
       {faculties.map((faculty) => {
         const FIcon = iconMap[faculty.icon as keyof typeof iconMap];
@@ -43,7 +43,7 @@ export function FacultySidebar({
           <Link
             key={faculty.id}
             href={`/faculties/${faculty.slug}`}
-            className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
               isActive ? activeClasses : inactiveClasses
             }`}
           >
