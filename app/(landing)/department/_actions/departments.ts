@@ -166,6 +166,7 @@ function mapApiDepartmentToContent(
     ],
     chairman: apiData.chairman
       ? {
+          id: apiData.chairman.id,
           name: apiData.chairman.name,
           designation: apiData.chairman.designation,
           bio: apiData.chairman.bio,

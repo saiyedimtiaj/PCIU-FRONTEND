@@ -8,14 +8,12 @@ import {
   GraduationCap,
   Building2,
 } from "lucide-react";
-import { getMediaUrl } from "@/lib/utils/media";
 import { ChaseBorder } from "@/components/shared/ChaseBorder";
 import { getFacultyDetails } from "../_actions/faculties";
 import { getFaculties } from "@/app/(landing)/department/_actions/faculties";
 import EmptyState from "@/components/shared/EmptyState";
 import { FacultySidebar } from "../_ui/FacultySidebar";
 import { DeanMessage } from "../_ui/DeanMessage";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const FACULTY_CONFIG: Record<
   string,
@@ -227,22 +225,14 @@ export default async function FacultyDetailPage({
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {faculty.departments.map((dept) => {
-                  const thumbnail = getMediaUrl(dept.image);
                   const cardContent = (
                     <>
                       {/* Decorative corner wash */}
                       <div className="absolute right-0 top-0 -z-10 h-28 w-28 rounded-bl-full bg-linear-to-bl from-secondary/10 via-secondary/5 to-transparent transition-transform duration-500 group-hover:scale-125" />
 
                       <div className="mb-4 flex items-start justify-between">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-primary/5 shadow-xs">
-                          <Avatar className="h-full w-full rounded-lg">
-                            <AvatarImage src={thumbnail || ""} />
-                            <AvatarFallback>
-                              <span className="flex h-full w-full items-center justify-center text-secondary">
-                                <Building2 className="h-6 w-6" aria-hidden />
-                              </span>
-                            </AvatarFallback>
-                          </Avatar>
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-secondary shadow-xs">
+                          <Building2 className="h-6 w-6" aria-hidden />
                         </div>
                         {dept.shortName && (
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors duration-300 group-hover:bg-secondary/10 group-hover:text-secondary">

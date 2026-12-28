@@ -146,7 +146,7 @@ export default async function DepartmentTeachersPage({ params }: Props) {
             </nav>
           </div>
 
-          <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.6fr)] lg:items-start lg:gap-14">
+          <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,2fr)_minmax(220px,0.35fr)] lg:items-start lg:gap-10">
             <div>
               <p className="mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-accent">
                 <span className="h-px w-8 bg-accent" aria-hidden />
@@ -161,39 +161,41 @@ export default async function DepartmentTeachersPage({ params }: Props) {
               </p>
             </div>
 
-            {/* Directory summary — mirrors the hero card in the reference */}
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.24)] backdrop-blur-md">
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <p className="font-heading text-5xl font-bold leading-none text-accent">
+            {/* Directory summary — compact */}
+            <div className="rounded-xl border border-white/10 bg-white/6 p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.22)] backdrop-blur-md">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                  <Users className="size-4" aria-hidden />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-heading text-lg font-bold leading-none text-white">
                     {facultyMembers.length}
                   </p>
-                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
+                  <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/55">
                     Faculty Members
                   </p>
                 </div>
-                <Users className="mb-1 size-9 text-white/15" aria-hidden />
               </div>
 
-              <div className="my-5 h-px bg-white/10" />
+              <div className="my-3 h-px bg-white/10" />
 
-              <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white/40">
-                Explore Department
+              <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white/40">
+                Explore
               </p>
-              <nav className="grid gap-1">
+              <nav className="grid gap-0.5">
                 {DEPARTMENT_LINKS.map(({ hash, label, icon: Icon }) => (
                   <Link
                     key={hash}
                     href={`/department/${slug}#${hash}`}
-                    className="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-white/65 transition-colors hover:bg-white/5 hover:text-white"
+                    className="group flex items-center gap-2 rounded-md px-1.5 py-1 text-[11px] font-medium text-white/65 transition-colors hover:bg-white/5 hover:text-white"
                   >
                     <Icon
-                      className="size-3.5 text-white/30 transition-colors group-hover:text-accent"
+                      className="size-3 text-white/30 transition-colors group-hover:text-accent"
                       aria-hidden
                     />
                     <span className="flex-1">{label}</span>
                     <ChevronRight
-                      className="size-3 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-accent"
+                      className="size-2.5 text-white/20 transition-all group-hover:translate-x-0.5 group-hover:text-accent"
                       aria-hidden
                     />
                   </Link>
