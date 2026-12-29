@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { ListFilter, RotateCcw, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import EventCard from "@/components/shared/EventCard";
-import type { HomeEvent } from "@/types/home";
+import type { FacultyDepartment, HomeEvent } from "@/types/home";
 
 const PAGE_SIZE = 9;
 
@@ -58,17 +58,41 @@ function occursInYear(event: HomeEvent, year: number) {
 export default function EventsDirectory({
   events,
   error,
+  departments,
+  departmentError,
 }: {
   events: HomeEvent[];
   error: boolean;
+  departments: Pick<FacultyDepartment, "id" | "name">[];
+  departmentError: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [sortOrder, setSortOrder] = useState<"latest" | "oldest">("latest");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState("");
   const [page, setPage] = useState(1);
 
+  const eventDepartmentIds = new Set(
+    events.flatMap((event) =>
+      typeof event.departmentId === "number" ? [event.departmentId] : [],
+    ),
+  );
+  const availableDepartments = departments.filter((department) =>
+    eventDepartmentIds.has(department.id),
+  );
+  const departmentFilterNotice =
+    eventDepartmentIds.size === 0
+      ? null
+      : departmentError
+        ? "Department options are temporarily unavailable."
+        : availableDepartments.length === 0
+          ? "No matching department names were found."
+          : null;
+  const hasUniversityWideEvents = events.some(
+    (event) => event.departmentId == null,
+  );
   const categories = Array.from(
     new Set(
       events
@@ -106,6 +130,13 @@ export default function EventsDirectory({
         event.category?.trim().toLocaleLowerCase() ===
           selectedCategory.toLocaleLowerCase(),
     )
+    .filter((event) => {
+      if (!selectedDepartment) return true;
+      if (selectedDepartment === "university-wide") {
+        return event.departmentId == null;
+      }
+      return String(event.departmentId) === selectedDepartment;
+    })
     .sort((a, b) => {
       const aCreated = new Date(a.createdAt ?? "").getTime();
       const bCreated = new Date(b.createdAt ?? "").getTime();
@@ -141,105 +172,160 @@ export default function EventsDirectory({
 
   return (
     <>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_150px_180px_170px_180px]">
-        <label className="relative">
-          <span className="sr-only">Search event titles</span>
-          <Search
-            aria-hidden="true"
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            value={query}
-            onChange={(event) => resetPage(setQuery, event.target.value)}
-            placeholder="Search event titles"
-            className="pl-10"
-          />
-        </label>
-        <label className="sr-only" htmlFor="event-year">
-          Filter by year
-        </label>
-        <select
-          id="event-year"
-          aria-label="Filter by year"
-          value={selectedYear}
-          onChange={(event) => resetPage(setSelectedYear, event.target.value)}
-          className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All years</option>
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="event-date">
-          Filter by event or published date
-        </label>
-        <Input
-          id="event-date"
-          type="date"
-          aria-label="Filter by date"
-          value={selectedDate}
-          onChange={(event) => resetPage(setSelectedDate, event.target.value)}
-        />
-        <select
-          id="event-sort"
-          aria-label="Sort events"
-          value={sortOrder}
-          onChange={(event) =>
-            resetPage(setSortOrder, event.target.value as "latest" | "oldest")
-          }
-          className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="latest">Latest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
-        <select
-          id="event-category"
-          aria-label="Filter by category"
-          value={selectedCategory}
-          onChange={(event) =>
-            resetPage(setSelectedCategory, event.target.value)
-          }
-          className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
-      </div>
-
       <div
-        className="mb-5 flex min-h-6 items-center justify-between gap-4 text-sm text-muted-foreground"
-        aria-live="polite"
+        role="search"
+        className="mb-8 rounded-2xl border border-border bg-card p-3 shadow-lg sm:p-4"
       >
-        <p>
-          {filteredEvents.length}{" "}
-          {filteredEvents.length === 1 ? "event" : "events"} found
-        </p>
-        {(query ||
-          selectedDate ||
-          selectedYear ||
-          selectedCategory ||
-          sortOrder !== "latest") && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setSelectedDate("");
-              setSelectedYear("");
-              setSelectedCategory("");
-              setSortOrder("latest");
-              setPage(1);
-            }}
-            className="font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(180px,1.4fr)_repeat(5,minmax(0,1fr))]">
+          <label className="relative sm:col-span-2 lg:col-span-1">
+            <span className="sr-only">Search event titles</span>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              value={query}
+              onChange={(event) => resetPage(setQuery, event.target.value)}
+              placeholder="Search event titles..."
+              className="pl-10"
+            />
+          </label>
+          <label className="sr-only" htmlFor="event-department">
+            Filter by department
+          </label>
+          <select
+            id="event-department"
+            aria-label="Filter by department"
+            value={selectedDepartment}
+            onChange={(event) =>
+              resetPage(setSelectedDepartment, event.target.value)
+            }
+            disabled={
+              availableDepartments.length === 0 && !hasUniversityWideEvents
+            }
+            className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Clear filters
-          </button>
-        )}
+            <option value="">All departments</option>
+            {availableDepartments.map((department) => (
+              <option key={department.id} value={department.id}>
+                {department.name}
+              </option>
+            ))}
+            {hasUniversityWideEvents && (
+              <option value="university-wide">University-wide</option>
+            )}
+          </select>
+          <label className="sr-only" htmlFor="event-category">
+            Filter by category
+          </label>
+          <select
+            id="event-category"
+            aria-label="Filter by category"
+            value={selectedCategory}
+            onChange={(event) =>
+              resetPage(setSelectedCategory, event.target.value)
+            }
+            className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="event-year">
+            Filter by year
+          </label>
+          <select
+            id="event-year"
+            aria-label="Filter by year"
+            value={selectedYear}
+            onChange={(event) => resetPage(setSelectedYear, event.target.value)}
+            className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">All years</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="event-date">
+            Filter by event or published date
+          </label>
+          <Input
+            id="event-date"
+            type="date"
+            aria-label="Filter by date"
+            value={selectedDate}
+            onChange={(event) => resetPage(setSelectedDate, event.target.value)}
+          />
+          <label className="sr-only" htmlFor="event-sort">
+            Sort events
+          </label>
+          <select
+            id="event-sort"
+            aria-label="Sort events"
+            value={sortOrder}
+            onChange={(event) =>
+              resetPage(setSortOrder, event.target.value as "latest" | "oldest")
+            }
+            className="h-11 w-full rounded-lg border border-input bg-card px-4 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="latest">Latest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+          {departmentFilterNotice && (
+            <p
+              role="status"
+              className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-6"
+            >
+              {departmentFilterNotice}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-col gap-3 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            <ListFilter
+              aria-hidden="true"
+              className="size-4 text-muted-foreground"
+            />
+            <span>
+              <strong className="font-semibold text-foreground">
+                {filteredEvents.length}
+              </strong>{" "}
+              {filteredEvents.length === 1 ? "event" : "events"} found
+            </span>
+          </p>
+          {(query ||
+            selectedDate ||
+            selectedYear ||
+            selectedCategory ||
+            selectedDepartment ||
+            sortOrder !== "latest") && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setSelectedDate("");
+                setSelectedYear("");
+                setSelectedCategory("");
+                setSelectedDepartment("");
+                setSortOrder("latest");
+                setPage(1);
+              }}
+              className="inline-flex h-9 items-center gap-2 self-start rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:self-auto"
+            >
+              <RotateCcw aria-hidden="true" className="size-4" />
+              Reset filters
+            </button>
+          )}
+        </div>
       </div>
 
       {visibleEvents.length === 0 ? (

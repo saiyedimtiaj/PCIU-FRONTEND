@@ -1,5 +1,5 @@
 import { resolveUploadUrl } from "@/lib/upload-url";
-import type { HomeEvent } from "@/types/home";
+import type { FacultyDepartment, HomeEvent } from "@/types/home";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_BASE_URL;
 
@@ -92,6 +92,79 @@ export async function getEvents(): Promise<{
     return { events, error: false };
   } catch {
     return { events: [], error: true };
+  }
+}
+
+function extractEventDepartments(
+  payload: unknown,
+): Pick<FacultyDepartment, "id" | "name">[] | null {
+  let faculties: unknown[];
+
+  if (Array.isArray(payload)) {
+    faculties = payload;
+  } else if (payload && typeof payload === "object") {
+    const response = payload as { success?: unknown; data?: unknown };
+    if (response.success === false || !Array.isArray(response.data)) return null;
+    faculties = response.data;
+  } else {
+    return null;
+  }
+
+  const departments = new Map<
+    number,
+    Pick<FacultyDepartment, "id" | "name">
+  >();
+
+  for (const faculty of faculties) {
+    if (!faculty || typeof faculty !== "object" || Array.isArray(faculty)) {
+      continue;
+    }
+
+    const facultyDepartments = (faculty as { departments?: unknown })
+      .departments;
+    if (!Array.isArray(facultyDepartments)) continue;
+
+    for (const department of facultyDepartments) {
+      if (!department || typeof department !== "object") continue;
+
+      const record = department as { id?: unknown; name?: unknown };
+      if (
+        typeof record.id === "number" &&
+        Number.isInteger(record.id) &&
+        typeof record.name === "string" &&
+        record.name.trim()
+      ) {
+        departments.set(record.id, {
+          id: record.id,
+          name: record.name.trim(),
+        });
+      }
+    }
+  }
+
+  return [...departments.values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+}
+
+export async function getEventDepartments(): Promise<{
+  departments: Pick<FacultyDepartment, "id" | "name">[];
+  error: boolean;
+}> {
+  if (!API_BASE_URL) return { departments: [], error: true };
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/home/faculties`, {
+      next: { revalidate: 300, tags: ["events", "faculties"] },
+    });
+    if (!response.ok) return { departments: [], error: true };
+
+    const departments = extractEventDepartments(await response.json());
+    return departments
+      ? { departments, error: false }
+      : { departments: [], error: true };
+  } catch {
+    return { departments: [], error: true };
   }
 }
 

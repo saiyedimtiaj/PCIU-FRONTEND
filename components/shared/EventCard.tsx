@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
+import FallbackImage from "@/components/shared/FallbackImage";
 import type { HomeEvent } from "@/types/home";
 import {
   formatEventDateTime,
@@ -16,6 +16,11 @@ export default function EventCard({
   compact?: boolean;
 }) {
   const summary = getEventSummary(event.description);
+  const imageFallback = (
+    <div className="absolute inset-0 flex items-center justify-center bg-primary/5 text-primary/50">
+      <CalendarDays aria-hidden="true" className="h-8 w-8" />
+    </div>
+  );
 
   return (
     <Link
@@ -26,35 +31,27 @@ export default function EventCard({
           : "border border-primary/10"
       } ${compact ? "flex min-h-32" : "flex flex-col"}`}
     >
-      {event.coverImageUrl ? (
-        compact ? (
-          <div className="relative w-28 shrink-0 overflow-hidden bg-muted sm:w-32">
-            <Image
-              src={event.coverImageUrl}
-              alt={event.title}
-              fill
-              sizes="128px"
-              className="h-full w-full object-contain"
-            />
-          </div>
-        ) : (
-          <div className="relative aspect-video w-full overflow-hidden bg-muted">
-            <Image
-              src={event.coverImageUrl}
-              alt={event.title}
-              fill
-              sizes="(min-width: 1024px) 30vw, 100vw"
-              className="h-full w-full object-contain"
-            />
-          </div>
-        )
+      {compact ? (
+        <div className="relative w-28 shrink-0 overflow-hidden bg-muted sm:w-32">
+          <FallbackImage
+            src={event.coverImageUrl ?? null}
+            alt={event.title}
+            fill
+            sizes="128px"
+            className="object-cover"
+            fallback={imageFallback}
+          />
+        </div>
       ) : (
-        <div
-          className={`flex items-center justify-center bg-primary/5 text-primary/50 ${
-            compact ? "min-h-28 w-28 shrink-0 sm:w-32" : "aspect-video w-full"
-          }`}
-        >
-          <CalendarDays aria-hidden="true" className="h-8 w-8" />
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
+          <FallbackImage
+            src={event.coverImageUrl ?? null}
+            alt={event.title}
+            fill
+            sizes="(min-width: 1024px) 30vw, 100vw"
+            className="object-cover"
+            fallback={imageFallback}
+          />
         </div>
       )}
       <div
