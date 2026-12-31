@@ -31,36 +31,43 @@ const activeChildren = (item: MenuItem) =>
     (child) => child.isActive && child.name.trim() && child.slug.trim(),
   );
 
+function isCurrentNavbarPage(slug: string, pathname: string | null) {
+  const destination = resolveNavbarHref(slug);
+  if (!destination || destination.external || !pathname) return false;
+  if (/[?#]/.test(destination.href)) return false;
+
+  const destinationPath = destination.href || "/";
+  const normalizedDestination =
+    destinationPath.length > 1
+      ? destinationPath.replace(/\/+$/, "")
+      : destinationPath;
+  const normalizedPathname =
+    pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+
+  return normalizedDestination === normalizedPathname;
+}
+
 function MenuLink({
   item,
   className,
   onClick,
   title,
+  highlightCurrentPage = true,
 }: {
   item: MenuItem;
   className: string;
   onClick?: () => void;
   title?: string;
+  highlightCurrentPage?: boolean;
 }) {
   const pathname = usePathname();
   const destination = resolveNavbarHref(item.slug);
   if (!destination) return null;
-  const destinationPath = destination.external
-    ? null
-    : destination.href.split(/[?#]/, 1)[0] || "/";
-  const normalizedDestination =
-    destinationPath && destinationPath.length > 1
-      ? destinationPath.replace(/\/+$/, "")
-      : destinationPath;
-  const normalizedPathname =
-    pathname && pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  const isCurrentPage =
-    normalizedDestination !== null &&
-    normalizedDestination === normalizedPathname;
+  const isCurrentPage = isCurrentNavbarPage(item.slug, pathname);
   const linkClassName = cn(
     className,
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b] focus-visible:ring-offset-2",
-    isCurrentPage && "font-semibold text-[#182a8b]",
+    isCurrentPage && highlightCurrentPage && "font-semibold text-[#182a8b]",
   );
 
   return destination.external ? (
@@ -103,7 +110,7 @@ function DesktopMegaMenuColumn({ item }: { item: MenuItem }) {
 
   return (
     <div className="min-w-0">
-      <h3 className="mb-3 border-b-2 border-[#182a8b]/25 pb-2 transition-colors hover:border-[#f5b71d]">
+      <h3 className="mb-4 border-b border-[#182a8b]/15 pb-2">
         <MenuLink
           item={item}
           title={item.name}
@@ -119,7 +126,7 @@ function DesktopMegaMenuColumn({ item }: { item: MenuItem }) {
               <li key={child.id}>
                 <MenuLink
                   item={child}
-                  className="mx-[-0.5rem] block rounded-md px-2 py-1.5 text-sm text-[#182a8b]/75 transition-all hover:bg-[#d1d4e4] hover:pl-3 hover:text-[#182a8b]"
+                  className="mx-[-0.5rem] block rounded-md px-2 py-1.5 text-sm font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:font-semibold"
                 />
               </li>
             ),
@@ -140,17 +147,17 @@ function DesktopMegaMenu({
   return (
     <div className="w-[810px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain p-6">
       {quickLinks.length > 0 ? (
-        <div className="mb-5 flex flex-wrap gap-x-4 gap-y-1 border-b border-[#182a8b]/10 pb-3">
+        <div className="mb-6 flex flex-wrap gap-x-4 gap-y-1 border-b border-[#182a8b]/10 pb-4">
           {quickLinks.map((link) => (
             <MenuLink
               key={link.id}
               item={link}
-              className="mx-[-0.5rem] rounded-md px-2 py-1 text-sm font-semibold text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+              className="mx-[-0.5rem] rounded-md px-2 py-1 text-sm font-semibold text-[#182a8b] transition-colors hover:bg-[#d1d4e4]"
             />
           ))}
         </div>
       ) : null}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-8">
         {groups.map((group) => (
           <DesktopMegaMenuColumn key={group.id} item={group} />
         ))}
@@ -162,7 +169,9 @@ function DesktopMegaMenu({
 function DesktopMenuItem({ item }: { item: MenuItem }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
   const children = activeChildren(item);
+  const isCurrentPage = isCurrentNavbarPage(item.slug, pathname);
   const submenuId = `desktop-submenu-${item.id}`;
 
   if (children.length === 0) {
@@ -170,7 +179,10 @@ function DesktopMenuItem({ item }: { item: MenuItem }) {
       <li>
         <MenuLink
           item={item}
-          className="block rounded-md px-4 py-2.5 text-sm text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+          className={cn(
+            "block rounded-md px-4 py-2.5 text-sm font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:font-semibold",
+            isCurrentPage && "bg-[#d1d4e4] font-semibold",
+          )}
         />
       </li>
     );
@@ -181,9 +193,9 @@ function DesktopMenuItem({ item }: { item: MenuItem }) {
       className="relative"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
+          event.preventDefault();
           event.stopPropagation();
           setOpen(false);
           triggerRef.current?.focus();
@@ -198,10 +210,15 @@ function DesktopMenuItem({ item }: { item: MenuItem }) {
         }
       }}
     >
-      <div className="flex items-center">
+      <div
+        className={cn(
+          "flex items-center rounded-md transition-colors hover:bg-[#d1d4e4] focus-within:bg-[#d1d4e4]",
+          (open || isCurrentPage) && "bg-[#d1d4e4]",
+        )}
+      >
         <MenuLink
           item={item}
-          className="min-w-0 flex-1 rounded-md px-4 py-2.5 text-sm text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+          className="min-w-0 flex-1 rounded-l-md px-4 py-2.5 text-sm text-[#182a8b] transition-colors hover:bg-transparent hover:text-[#182a8b]"
         />
         <button
           type="button"
@@ -210,7 +227,7 @@ function DesktopMenuItem({ item }: { item: MenuItem }) {
           aria-expanded={open}
           aria-haspopup="true"
           aria-controls={submenuId}
-          className="rounded-sm px-3 py-2.5 text-[#182a8b]/70 transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b]"
+          className="rounded-r-md px-3 py-2.5 text-[#182a8b]/70 transition-colors hover:bg-transparent hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#182a8b]"
           onClick={() => setOpen((current) => !current)}
         >
           <ChevronDown className="h-3.5 w-3.5 -rotate-90" />
@@ -233,7 +250,6 @@ function DesktopMenuItem({ item }: { item: MenuItem }) {
 
 function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
   const [open, setOpen] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -244,18 +260,13 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
   );
   const isMegaMenu = groups.length > 0;
 
-  useEffect(
-    () => () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    },
-    [],
-  );
-
   useEffect(() => {
     if (!open) return;
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
       setOpen(false);
       triggerRef.current?.focus();
     };
@@ -311,18 +322,13 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
     return () => window.removeEventListener("resize", positionPanel);
   }, [open, isMegaMenu]);
 
-  const openMenu = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setOpen(true);
-  };
-  const closeMenu = () => {
-    timeoutRef.current = setTimeout(() => setOpen(false), 150);
-  };
+  const openMenu = () => setOpen(true);
+  const closeMenu = () => setOpen(false);
 
   return (
     <div
       ref={dropdownRef}
-      className="group relative h-full flex items-center"
+      className="relative flex h-full items-center"
       onMouseEnter={openMenu}
       onMouseLeave={closeMenu}
       onBlur={(event) => {
@@ -334,10 +340,17 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
         }
       }}
     >
-      <div className="flex h-full items-center">
+      <div
+        className={cn(
+          "group relative flex h-9 items-center rounded-md border-b-2 border-transparent transition-colors hover:border-[#182a8b] hover:bg-[#d1d4e4] focus-within:border-[#182a8b] focus-within:bg-[#d1d4e4]",
+          open && "border-[#182a8b] bg-[#d1d4e4]",
+        )}
+      >
         <MenuLink
           item={item}
-          className="relative h-full flex items-center rounded-md px-4 text-sm font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] group"
+          highlightCurrentPage={false}
+          onClick={closeMenu}
+          className="relative flex h-full items-center rounded-l-md px-3 text-sm font-semibold text-[#182a8b] transition-colors hover:bg-transparent"
         />
         <button
           type="button"
@@ -346,20 +359,17 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
           aria-expanded={open}
           aria-haspopup="true"
           aria-controls={`desktop-nav-menu-${item.id}`}
-          className="h-full rounded-sm pr-3 text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b]"
+          className="h-full rounded-r-md px-1.5 text-[#182a8b] transition-colors hover:bg-transparent hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#182a8b]"
           onClick={() => setOpen((current) => !current)}
-          onFocus={openMenu}
         >
-          <ChevronDown
-            className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          <span
+            aria-hidden="true"
+            className={`inline-block h-0 w-0 border-x-[3px] border-x-transparent border-t-[4px] border-t-current transition-transform duration-200 ${
+              open ? "rotate-180" : ""
+            }`}
           />
         </button>
       </div>
-      <span
-        className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.75 rounded-t bg-[#f5b71d] transition-all duration-300 ${
-          open ? "w-full" : "w-0 group-hover:w-full"
-        }`}
-      />
       <div
         id={`desktop-nav-menu-${item.id}`}
         ref={panelRef}
@@ -370,7 +380,22 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
             : "opacity-0 invisible -translate-y-1"
         }`}
       >
-        <div className="overflow-visible rounded-b-xl border border-[#182a8b]/10 border-t-2 border-t-[#182a8b] bg-card shadow-xl">
+        <div
+          className={cn(
+            "rounded-b-xl border border-[#182a8b]/10 border-t-2 border-t-[#182a8b] bg-card shadow-xl",
+            isMegaMenu
+              ? "overflow-visible"
+              : "max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain",
+          )}
+          onClick={(event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.closest("a[href]")
+            ) {
+              setOpen(false);
+            }
+          }}
+        >
           {isMegaMenu ? (
             <DesktopMegaMenu quickLinks={quickLinks} groups={groups} />
           ) : (
@@ -384,12 +409,14 @@ function DesktopDropdownNavItem({ item }: { item: MenuItem }) {
 
 function DesktopNavLink({ item }: { item: MenuItem }) {
   return (
-    <div className="group relative h-full">
-      <MenuLink
-        item={item}
-        className="relative h-full flex items-center rounded-md px-4 text-sm font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
-      />
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.75 rounded-t bg-[#f5b71d] transition-all duration-300 group-hover:w-full" />
+    <div className="relative flex h-full items-center">
+      <div className="relative flex h-9 items-center rounded-md border-b-2 border-transparent transition-colors hover:border-[#182a8b] hover:bg-[#d1d4e4] focus-within:border-[#182a8b] focus-within:bg-[#d1d4e4]">
+        <MenuLink
+          item={item}
+          highlightCurrentPage={false}
+          className="relative flex h-full items-center rounded-md px-3 text-sm font-semibold text-[#182a8b] transition-colors hover:bg-transparent"
+        />
+      </div>
     </div>
   );
 }
@@ -402,14 +429,18 @@ function MobileMenuItem({
   onNavigate: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const children = activeChildren(item);
+  const isCurrentPage = isCurrentNavbarPage(item.slug, pathname);
 
   if (children.length === 0) {
     return (
       <li>
         <MenuLink
           item={item}
-          className="block rounded-md px-2 py-3 font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+          className={`block rounded-md px-2 py-3 font-semibold text-[#182a8b] transition-colors hover:bg-[#d1d4e4] ${
+            isCurrentPage ? "bg-[#d1d4e4]" : ""
+          }`}
           onClick={onNavigate}
         />
       </li>
@@ -418,10 +449,14 @@ function MobileMenuItem({
 
   return (
     <li>
-      <div className="flex items-center border-b border-[#182a8b]/10">
+      <div
+        className={`flex items-center rounded-md transition-colors hover:bg-[#d1d4e4] focus-within:bg-[#d1d4e4] ${
+          open || isCurrentPage ? "bg-[#d1d4e4]" : ""
+        }`}
+      >
         <MenuLink
           item={item}
-          className="min-w-0 flex-1 rounded-md px-2 py-3 font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+          className="min-w-0 flex-1 rounded-l-md px-2 py-3 font-semibold text-[#182a8b] transition-colors hover:bg-transparent"
           onClick={onNavigate}
         />
         <button
@@ -429,7 +464,7 @@ function MobileMenuItem({
           aria-label={`${open ? "Close" : "Open"} ${item.name} submenu`}
           aria-expanded={open}
           aria-controls={`mobile-submenu-${item.id}`}
-          className="rounded-sm p-3 text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b]"
+          className="rounded-r-md p-3 text-[#182a8b] transition-colors hover:bg-transparent hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#182a8b]"
           onClick={() => setOpen((current) => !current)}
         >
           <ChevronDown
@@ -440,7 +475,7 @@ function MobileMenuItem({
       <ul
         id={`mobile-submenu-${item.id}`}
         hidden={!open}
-        className="ml-2 mt-1 rounded-r-lg border-l-2 border-[#182a8b]/25 bg-[#182a8b]/5 pl-3"
+        className="ml-2 mt-1 rounded-r-lg bg-[#182a8b]/5 pl-3"
       >
         {children.map((child) => (
           <MobileMenuItem key={child.id} item={child} onNavigate={onNavigate} />
@@ -492,6 +527,8 @@ export default function NavbarClient({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuOverlayRef = useRef<HTMLDivElement>(null);
   const mobileMenuPanelRef = useRef<HTMLElement>(null);
   const headerItems = (menus?.header ?? []).filter(
     (item) =>
@@ -525,8 +562,18 @@ export default function NavbarClient({
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
+    const focusTimeout = window.setTimeout(
+      () => mobileMenuCloseRef.current?.focus(),
+      0,
+    );
+    return () => window.clearTimeout(focusTimeout);
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const overlay = mobileMenuOverlayRef.current;
     const panel = mobileMenuPanelRef.current;
     const trigger = mobileMenuTriggerRef.current;
     const getFocusableElements = () =>
@@ -537,8 +584,6 @@ export default function NavbarClient({
             ),
           ).filter((element) => element.getClientRects().length > 0)
         : [];
-    const focusableElements = getFocusableElements();
-    focusableElements[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -565,7 +610,7 @@ export default function NavbarClient({
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
-      if (panel?.contains(document.activeElement)) trigger?.focus();
+      if (overlay?.contains(document.activeElement)) trigger?.focus();
     };
   }, [isMobileMenuOpen]);
 
@@ -652,7 +697,7 @@ export default function NavbarClient({
                 type="button"
                 ref={mobileMenuTriggerRef}
                 className="xl:hidden rounded-sm p-2 text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b]"
-                aria-label="Open navigation menu"
+                aria-label={`${isMobileMenuOpen ? "Close" : "Open"} navigation menu`}
                 aria-expanded={isMobileMenuOpen}
                 onClick={() => setIsMobileMenuOpen(true)}
               >
@@ -664,6 +709,7 @@ export default function NavbarClient({
       </header>
 
       <div
+        ref={mobileMenuOverlayRef}
         className={`fixed inset-0 z-60 xl:hidden transition-[visibility] duration-300 ${
           isMobileMenuOpen ? "visible" : "invisible pointer-events-none"
         }`}
@@ -702,6 +748,7 @@ export default function NavbarClient({
             </div>
             <button
               type="button"
+              ref={mobileMenuCloseRef}
               onClick={closeMobileMenu}
               aria-label="Close menu"
               className="rounded-sm p-1 text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182a8b]"
@@ -766,7 +813,7 @@ export default function NavbarClient({
                 <MenuLink
                   key={item.id}
                   item={item}
-                  className="rounded-md px-2 py-1.5 font-medium text-[#182a8b] transition-colors hover:bg-[#d1d4e4] hover:text-[#182a8b]"
+                  className="rounded-md px-2 py-1.5 font-semibold text-[#182a8b] transition-colors hover:bg-[#d1d4e4]"
                   onClick={closeMobileMenu}
                 />
               ))}

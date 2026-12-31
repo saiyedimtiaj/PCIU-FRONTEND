@@ -66,10 +66,10 @@ type ProgramFeesResult =
 function formatBdt(value: string) {
   const amount = Number(value);
   return Number.isFinite(amount)
-    ? `৳${new Intl.NumberFormat("en-BD", {
+    ? `${new Intl.NumberFormat("en-BD", {
         maximumFractionDigits: 2,
       }).format(amount)}`
-    : `৳${value}`;
+    : `${value}`;
 }
 
 export default async function TuitionFeesSection({
