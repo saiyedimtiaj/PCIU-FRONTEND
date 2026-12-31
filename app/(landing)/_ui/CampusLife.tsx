@@ -1,111 +1,7 @@
-// import Image from "next/image";
-// import { Card, CardContent } from "@/components/ui/card";
-// import { Button } from "@/components/ui/button";
-// import { iconMap } from "@/lib/icons";
-// import campusLifeData from "@/content/home/campus-life.json";
-// import type { CampusLifeContent } from "@/types/home";
-
-// const campusLife = campusLifeData as CampusLifeContent;
-
-// export default function CampusLife() {
-//   return (
-//     <section
-//       className="py-20 bg-linear-to-br from-primary/5 via-accent/10 to-secondary/5"
-//       id="campus-life"
-//     >
-//       <div className="container mx-auto px-4">
-//         <div className="text-center mb-12 animate-fade-in">
-//           <h2 className="font-heading font-bold text-4xl md:text-5xl text-primary mb-4">
-//             Campus Life
-//           </h2>
-//           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-//             Grow, explore, and lead beyond the classroom
-//           </p>
-//         </div>
-
-//         {/* Image Gallery */}
-//         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-//           <div className="relative rounded-2xl overflow-hidden shadow-lg group h-96">
-//             <Image
-//               src={campusLife.libraryImage}
-//               alt="Students collaborating in university library"
-//               fill
-//               sizes="(min-width: 768px) 50vw, 100vw"
-//               className="object-cover group-hover:scale-105 transition-transform duration-500"
-//             />
-//             <div className="absolute inset-0 bg-linear-to-t from-primary/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-//             <div className="absolute bottom-6 left-6 right-6 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-//               <h3 className="font-heading font-bold text-xl">Academic Excellence</h3>
-//               <p className="text-white/90">World-class learning environments</p>
-//             </div>
-//           </div>
-
-//           <div className="relative rounded-2xl overflow-hidden shadow-lg group h-96">
-//             <Image
-//               src={campusLife.sportsImage}
-//               alt="Students playing football on modern sports field"
-//               fill
-//               sizes="(min-width: 768px) 50vw, 100vw"
-//               className="object-cover group-hover:scale-105 transition-transform duration-500"
-//             />
-//             <div className="absolute inset-0 bg-linear-to-t from-accent/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-//             <div className="absolute bottom-6 left-6 right-6 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-//               <h3 className="font-heading font-bold text-xl">Athletic Excellence</h3>
-//               <p className="text-white/90">State-of-the-art sports facilities</p>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Activities Grid */}
-//         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12 max-w-4xl mx-auto">
-//           {campusLife.activities.map((activity) => {
-//             const Icon = iconMap[activity.icon];
-//             return (
-//               <Card
-//                 key={activity.title}
-//                 className="text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-white/30 bg-white/20 backdrop-blur-md shadow-lg hover:border-accent hover:bg-white/30"
-//               >
-//                 <CardContent className="p-6">
-//                   <div className="w-16 h-16 bg-gradient-accent rounded-full flex items-center justify-center mx-auto mb-4">
-//                     <Icon className="w-8 h-8 text-white" />
-//                   </div>
-//                   <h3 className="font-semibold text-primary mb-2">{activity.title}</h3>
-//                   <p className="text-sm text-muted-foreground">{activity.description}</p>
-//                 </CardContent>
-//               </Card>
-//             );
-//           })}
-//         </div>
-
-//         {/* Video Section */}
-//         <div className="bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl p-8 shadow-lg text-center">
-//           <div className="max-w-3xl mx-auto">
-//             <h3 className="font-heading font-bold text-2xl text-primary mb-4">
-//               Experience PCIU Life
-//             </h3>
-//             <p className="text-muted-foreground mb-6">
-//               Watch our campus tour to see what makes Port City International University a
-//               vibrant community
-//             </p>
-//             <Button variant="highlight" size="cta">
-//               Watch Campus Tour
-//             </Button>
-//           </div>
-//         </div>
-
-//         <div className="text-center mt-12">
-//           <Button variant="outlineSecondary" size="cta">
-//             Explore Student Life
-//           </Button>
-//         </div>
-//       </div>
-//     </section>
-//   );
-// }
-
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { iconMap } from "@/lib/icons";
-import { Button } from "@/components/ui/button";
 import campusLifeData from "@/content/home/campus-life.json";
 import type { CampusLifeContent } from "@/types/home";
 import { getCampusGallery } from "@/lib/api/home";
@@ -114,7 +10,23 @@ const campusLife = campusLifeData as CampusLifeContent;
 
 export default async function CampusLife() {
   const campusGallery = await getCampusGallery();
-  const galleryItems = campusGallery.slice(0, 2);
+  const galleryItems =
+    campusGallery.length >= 2
+      ? campusGallery.slice(0, 2)
+      : [
+          {
+            src: campusLife.libraryImage,
+            title: "Academic Excellence",
+            category: "Academics",
+            story: "World-class learning environments",
+          },
+          {
+            src: campusLife.sportsImage,
+            title: "Athletic Excellence",
+            category: "Sports",
+            story: "State-of-the-art sports facilities",
+          },
+        ];
 
   return (
     <section
@@ -313,66 +225,41 @@ export default async function CampusLife() {
           ))}
         </div>
 
-        {/* Activities row — compact info cards */}
-        <div className="mb-10 grid grid-cols-1 gap-4 sm:mb-12 sm:grid-cols-2 lg:grid-cols-4">
-          {campusLife.activities.map((activity) => {
+        {/* Campus life shortcuts */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {campusLife.activities.map((activity, index) => {
             const Icon = iconMap[activity.icon];
             return (
-              <div
+              <Link
                 key={activity.title}
-                className="group flex items-start gap-3 rounded-xl border-3  border-l-primary border-r-primary  border-primary/10 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-md"
+                href={activity.href}
+                aria-label={`Explore ${activity.title}`}
+                className="group relative flex min-h-32 items-center gap-4 overflow-hidden rounded-2xl border border-primary/12 bg-white px-4 py-5 shadow-[0_8px_24px_rgba(15,35,95,0.07)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_14px_32px_rgba(15,35,95,0.13)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
-                  {Icon && <Icon className="h-4.5 w-4.5" />}
+                <div
+                  aria-hidden
+                  className={`absolute inset-y-0 left-0 w-1 ${
+                    index % 2 === 0 ? "bg-accent" : "bg-primary"
+                  }`}
+                />
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-primary/6 text-primary transition-all duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-white">
+                  {Icon && <Icon className="h-5 w-5" />}
                 </div>
-                <div>
-                  <h3 className="mb-1 text-sm font-bold text-primary">
+                <div className="min-w-0 flex-1">
+                  <h3 className="mb-1.5 text-sm font-bold text-primary sm:text-base">
                     {activity.title}
                   </h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="pr-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                     {activity.description}
                   </p>
                 </div>
-              </div>
+                <ArrowUpRight
+                  aria-hidden
+                  className="absolute right-3 top-3 h-4 w-4 text-primary/35 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                />
+              </Link>
             );
           })}
-        </div>
-
-        {/* CTA block */}
-        <div className="relative overflow-hidden rounded-2xl bg-primary p-8 text-center shadow-lg sm:p-10 md:p-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/15 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(45deg, white 0, white 1px, transparent 1px, transparent 12px)",
-            }}
-          />
-          <div className="relative mx-auto max-w-2xl">
-            <h3 className="font-heading mb-3 text-xl font-bold text-white sm:mb-4 sm:text-2xl md:text-3xl">
-              Experience PCIU Life
-            </h3>
-            <p className="mb-7 text-sm text-white/75 sm:text-base">
-              Watch our campus tour to see what makes Port City International
-              University a vibrant community
-            </p>
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button variant="highlight" size="cta">
-                Watch Campus Tour
-              </Button>
-              <Button
-                variant="outline"
-                size="cta"
-                className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              >
-                Explore Student Life
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
     </section>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import PageBanner from "@/components/shared/PageBanner";
-import Breadcrumb from "@/components/shared/Breadcrumb";
+import { Building2, FileText, ListFilter, Megaphone } from "lucide-react";
+import DirectoryHero, {
+  type DirectoryHeroStat,
+} from "@/components/shared/DirectoryHero";
 import NoticesBoard from "./_ui/NoticesBoard";
 import { getPublicNotices } from "@/lib/api/notices";
 import { resolveUploadUrl } from "@/lib/upload-url";
@@ -78,31 +80,41 @@ export default async function NoticesPage() {
     ],
     notices: notices.map(buildNoticeRecord),
   };
+  const categories = new Set(
+    content.notices.map((notice) => notice.category.trim().toLowerCase()),
+  ).size;
+  const departments = new Set(
+    content.notices.map((notice) =>
+      (notice.departmentShortName || notice.departmentName)
+        .trim()
+        .toLowerCase(),
+    ),
+  ).size;
+  const stats: DirectoryHeroStat[] = [
+    {
+      icon: FileText,
+      label: "Total notices",
+      value: notices.length,
+      featured: true,
+    },
+    { icon: ListFilter, label: "Categories", value: categories },
+    { icon: Building2, label: "Departments", value: departments },
+  ];
 
   return (
-    <div className="min-h-screen bg-background ">
-      <PageBanner
-        title={title}
-        subtitle="Stay updated with the latest university announcements, academic notices, events, examination schedules, and important information."
-        align="center"
-        variant="gradient"
+    <div className="min-h-screen bg-background">
+      <DirectoryHero
+        breadcrumb={title}
+        eyebrow="Official announcements"
+        eyebrowIcon={Megaphone}
+        title="University"
+        highlight="Notices"
+        description="Stay updated with the latest university announcements, academic notices, events, examination schedules, and important information."
+        stats={stats}
       />
-
-      {/* <div className="px-8 md:px-60 py-4">
-        <h1 className="text-center font-extrabold text-primary text-2xl">
-          Notice Board
-        </h1>
-        <p className="text-center font-medium text-primary-glow">
-          Stay updated with the latest university announcements, academic
-          notices, events, examination schedules, and important information.
-        </p>
-      </div> */}
-
-      <Breadcrumb items={[{ label: title }]} />
-
-      <div className="container mx-auto px-4 md:px-8 py-6">
+      <main className="relative z-10 container mx-auto -mt-12 px-4 pb-8 md:-mt-14 md:px-8 md:pb-12">
         <NoticesBoard content={content} />
-      </div>
+      </main>
     </div>
   );
 }

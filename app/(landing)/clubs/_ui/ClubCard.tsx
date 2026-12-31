@@ -32,7 +32,13 @@ const MAX_CHANNELS = 4;
  * with the club's social channels. The whole card is one link, so the social
  * chips are icons, not anchors.
  */
-export default function ClubCard({ club, eager = false }: { club: Club; eager?: boolean }) {
+export default function ClubCard({
+  club,
+  eager = false,
+}: {
+  club: Club;
+  eager?: boolean;
+}) {
   const { department } = club;
   const channels = toItems(club.socialLinks).filter((s) => s.url);
   const shown = channels.slice(0, MAX_CHANNELS);
@@ -54,7 +60,10 @@ export default function ClubCard({ club, eager = false }: { club: Club; eager?: 
           className="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           fallback={BANNER_FALLBACK}
         />
-        <div aria-hidden className="absolute inset-0 bg-linear-to-t from-black/50 via-black/5 to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-linear-to-t from-black/50 via-black/5 to-transparent"
+        />
         {department?.shortName && (
           <span className="absolute top-3 left-3 rounded-full bg-black/35 px-2.5 py-1 text-[0.65rem] font-bold tracking-wider text-white uppercase ring-1 ring-white/25 backdrop-blur-md">
             {department.shortName}
@@ -83,7 +92,11 @@ export default function ClubCard({ club, eager = false }: { club: Club; eager?: 
             width={72}
             height={72}
             className="size-full object-contain p-1.5"
-            fallback={<span className="font-heading text-lg font-bold text-primary">{initials(club.name)}</span>}
+            fallback={
+              <span className="font-heading text-lg font-bold text-primary">
+                {initials(club.name)}
+              </span>
+            }
           />
         </div>
         <div className="min-w-0 pt-2.5">
@@ -105,7 +118,9 @@ export default function ClubCard({ club, eager = false }: { club: Club; eager?: 
       {/* Body */}
       <div className="flex flex-1 flex-col px-5 pt-3.5 pb-5">
         {club.description && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{club.description}</p>
+          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+            {club.description}
+          </p>
         )}
 
         <div aria-hidden className="min-h-4 flex-1" />
@@ -113,7 +128,10 @@ export default function ClubCard({ club, eager = false }: { club: Club; eager?: 
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 border-t border-dashed border-border pt-4">
           {shown.length > 0 ? (
-            <ul className="flex items-center -space-x-1.5" aria-label="Social channels">
+            <ul
+              className="flex items-center -space-x-1.5"
+              aria-label="Social channels"
+            >
               {shown.map(({ key, label, Icon }) => (
                 <li
                   key={key}

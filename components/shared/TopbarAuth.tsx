@@ -16,7 +16,7 @@ export default function TopbarAuth() {
     <>
       <Link
         href={session.role === "admin" ? "/admin" : "/faculty-portal"}
-        className="flex items-center gap-1 hover:text-accent transition-colors font-medium"
+        className="flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-[#f5b71d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b71d]"
       >
         <LayoutDashboard className="w-4 h-4" />
         <span>Dashboard</span>
@@ -26,7 +26,7 @@ export default function TopbarAuth() {
   ) : (
     <Link
       href="/signin"
-      className="flex items-center gap-1 hover:text-accent transition-colors font-medium"
+      className="flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-[#f5b71d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b71d]"
     >
       <Shield className="w-4 h-4" />
       <span>Admin Login</span>

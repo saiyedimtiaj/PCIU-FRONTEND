@@ -22,7 +22,7 @@ export function LogoutButton() {
     <button
       onClick={handleLogout}
       disabled={isPending}
-      className="flex items-center gap-1 hover:text-accent transition-colors font-medium cursor-pointer disabled:opacity-50"
+      className="flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-[#f5b71d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b71d] cursor-pointer disabled:opacity-50"
     >
       <LogOut className="w-4 h-4" />
       <span>{isPending ? "Logging out..." : "Logout"}</span>

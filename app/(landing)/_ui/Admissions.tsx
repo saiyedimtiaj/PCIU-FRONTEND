@@ -12,11 +12,102 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
+import { Suspense } from "react";
 import { iconMap } from "@/lib/icons";
+import { publicFetch } from "@/lib/server-fetch";
 import admissionsData from "@/content/home/admissions.json";
-import type { AdmissionsContent } from "@/types/home";
+import type { ApiResponse, AdmissionsContent } from "@/types/home";
 
 const admissions = admissionsData as AdmissionsContent;
+
+interface AdmissionSetting {
+  id: number;
+  key: string;
+  value: string;
+  status: boolean;
+}
+
+function isAdmissionSetting(value: unknown): value is AdmissionSetting {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "number" &&
+    "key" in value &&
+    typeof value.key === "string" &&
+    "value" in value &&
+    typeof value.value === "string" &&
+    "status" in value &&
+    typeof value.status === "boolean"
+  );
+}
+
+function isAdmissionSettingsResponse(
+  value: unknown,
+): value is ApiResponse<unknown[]> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "statusCode" in value &&
+    typeof value.statusCode === "number" &&
+    "success" in value &&
+    value.success === true &&
+    "message" in value &&
+    typeof value.message === "string" &&
+    "data" in value &&
+    Array.isArray(value.data)
+  );
+}
+
+async function getAdmissionSettings(): Promise<{
+  settings: AdmissionSetting[];
+  error: boolean;
+}> {
+  try {
+    const response = await publicFetch.get(
+      "/home/settings/page/Admission_Application",
+      { next: { revalidate: 300 } },
+    );
+
+    if (!response.ok) {
+      console.error(`Admission settings request failed: ${response.status}`);
+      return { settings: [], error: true };
+    }
+
+    const payload: unknown = await response.json();
+    if (!isAdmissionSettingsResponse(payload)) {
+      console.error("Admission settings response was unsuccessful or invalid");
+      return { settings: [], error: true };
+    }
+
+    const settings = payload.data.filter(isAdmissionSetting);
+    if (settings.length !== payload.data.length) {
+      console.error("Admission settings response contained invalid items");
+      return { settings: [], error: true };
+    }
+
+    const activeSettings = settings.filter(
+      (setting) => setting.status === true,
+    );
+    if (
+      activeSettings.some(
+        (setting) =>
+          setting.key.trim().length === 0 || setting.value.trim().length === 0,
+      )
+    ) {
+      console.error("Admission settings contained an empty label or URL");
+      return { settings: [], error: true };
+    }
+
+    return {
+      settings: activeSettings,
+      error: false,
+    };
+  } catch (error) {
+    console.error("Error fetching admission settings:", error);
+    return { settings: [], error: true };
+  }
+}
 
 /**
  * Illustration styling for each card, by position — mirrors the reference
@@ -70,6 +161,127 @@ const ILLUSTRATIONS: {
     corner: "gold",
   },
 ];
+
+function AdmissionCardsLoading() {
+  return (
+    <div
+      aria-label="Loading admission options"
+      aria-busy="true"
+      className="mx-auto grid max-w-5xl grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4"
+    >
+      {admissions.cards.map((card) => (
+        <div
+          key={card.title}
+          className="flex min-h-32 animate-pulse items-center gap-4 rounded-2xl bg-white/90 p-4"
+        >
+          <span className="size-16 shrink-0 rounded-2xl bg-primary/10" />
+          <span className="h-12 flex-1 rounded-lg bg-primary/10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function AdmissionActionCards() {
+  const { settings, error } = await getAdmissionSettings();
+
+  if (error || settings.length === 0) {
+    return (
+      <div
+        role={error ? "alert" : "status"}
+        className="mx-auto max-w-5xl rounded-2xl border border-white/20 bg-[rgba(6,24,82,0.6)] px-4 py-8 text-center text-sm text-white/85 backdrop-blur-md"
+      >
+        {error
+          ? "Admission options are temporarily unavailable. Please try again later."
+          : "There are no admission options available right now."}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
+      {settings.map((setting, i) => {
+        const card = admissions.cards[i];
+        const art = ILLUSTRATIONS[i % ILLUSTRATIONS.length];
+        const MainIcon = art.icon;
+        const BadgeIcon = art.badge;
+        const gold = art.corner === "gold";
+        const topLeft = i % 2 === 0;
+        return (
+          <Link
+            key={setting.id}
+            href={setting.value}
+            className="group relative flex items-center gap-3.5 overflow-hidden rounded-2xl bg-linear-to-br from-white via-white/95 to-[rgba(230,238,255,0.94)] p-3.5 text-primary shadow-[0_18px_36px_-18px_rgba(2,12,48,0.95)] ring-1 ring-white/80 backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_26px_50px_-18px_rgba(2,12,48,1)] hover:ring-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-4 sm:px-4"
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute size-14 transition-all duration-300 group-hover:size-20 ${
+                topLeft
+                  ? "left-0 top-0 rounded-tl-2xl border-l-4 border-t-4"
+                  : "bottom-0 right-0 rounded-br-2xl border-b-4 border-r-4"
+              } ${gold ? "border-accent" : "border-[rgb(37,84,214)]"}`}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/70 to-transparent"
+            />
+
+            <div className="relative flex size-[84px] shrink-0 items-center justify-center sm:size-24">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(147,180,255,0.5)_0%,rgba(147,180,255,0)_70%)]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute bottom-1.5 h-2 w-14 rounded-full bg-primary/20 blur-sm transition-all duration-300 group-hover:w-12 group-hover:opacity-60"
+              />
+              <div
+                className={`relative flex size-14 -rotate-6 items-center justify-center rounded-2xl bg-linear-to-br shadow-[inset_0_2px_0_rgba(255,255,255,0.5),inset_0_-4px_0_rgba(0,0,0,0.15),0_10px_18px_-8px_rgba(2,12,48,0.7)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-0 group-hover:scale-105 sm:size-16 ${art.tile}`}
+              >
+                <MainIcon
+                  className={`size-8 drop-shadow-[0_2px_2px_rgba(0,0,0,0.2)] sm:size-9 ${art.iconColor}`}
+                  strokeWidth={1.75}
+                />
+              </div>
+              <span
+                className={`absolute bottom-2.5 right-1.5 flex size-7 items-center justify-center rounded-full shadow-[0_4px_10px_-2px_rgba(2,12,48,0.5)] ring-[3px] ring-white transition-transform duration-300 group-hover:scale-110 sm:bottom-3 sm:right-2 ${art.badgeBg}`}
+              >
+                <BadgeIcon
+                  className={`size-3.5 ${art.badgeColor}`}
+                  strokeWidth={2.75}
+                />
+              </span>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="h-16 w-px shrink-0 bg-linear-to-b from-transparent via-primary/20 to-transparent"
+            />
+
+            <div className="relative min-w-0 flex-1">
+              <h3 className="font-heading text-base font-extrabold leading-tight text-[rgb(10,32,96)] sm:text-lg">
+                {card?.title ?? setting.key}
+              </h3>
+              {card?.description && (
+                <p className="mb-2.5 mt-0.5 text-[13px] leading-snug text-slate-600">
+                  {card.description}
+                </p>
+              )}
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-linear-to-b from-[#ffd04d] to-highlight px-3.5 py-1 text-[13px] font-bold text-primary shadow-[0_6px_14px_-6px_rgba(217,157,8,0.95)] ring-1 ring-highlight-hover/40 transition-all duration-300 group-hover:from-highlight group-hover:to-highlight-hover group-hover:shadow-[0_8px_18px_-6px_rgba(217,157,8,1)]">
+                <span className="break-words">{setting.key}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
+                  strokeWidth={2.75}
+                />
+              </span>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Admissions() {
   return (
@@ -170,89 +382,9 @@ export default function Admissions() {
         </div>
 
         {/* Action cards — 2×2, following the reference design */}
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
-          {admissions.cards.map((card, i) => {
-            const art = ILLUSTRATIONS[i % ILLUSTRATIONS.length];
-            const MainIcon = art.icon;
-            const BadgeIcon = art.badge;
-            const gold = art.corner === "gold";
-            const topLeft = i % 2 === 0;
-            return (
-              <Link
-                key={card.title}
-                href={card.href}
-                className="group relative flex items-center gap-3.5 overflow-hidden rounded-2xl bg-linear-to-br from-white via-white/95 to-[rgba(230,238,255,0.94)] p-3.5 text-primary shadow-[0_18px_36px_-18px_rgba(2,12,48,0.95)] ring-1 ring-white/80 backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_26px_50px_-18px_rgba(2,12,48,1)] hover:ring-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-4 sm:px-4"
-              >
-                {/* Curved corner accent (top-left on the left column, bottom-right on the right) */}
-                <span
-                  aria-hidden
-                  className={`pointer-events-none absolute size-14 transition-all duration-300 group-hover:size-20 ${
-                    topLeft
-                      ? "left-0 top-0 rounded-tl-2xl border-l-4 border-t-4"
-                      : "bottom-0 right-0 rounded-br-2xl border-b-4 border-r-4"
-                  } ${gold ? "border-accent" : "border-[rgb(37,84,214)]"}`}
-                />
-                {/* Soft sheen across the top of the card */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/70 to-transparent"
-                />
-
-                {/* Illustration: glow + tilted 3D-style tile + badge */}
-                <div className="relative flex size-[84px] shrink-0 items-center justify-center sm:size-24">
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(147,180,255,0.5)_0%,rgba(147,180,255,0)_70%)]"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-1.5 h-2 w-14 rounded-full bg-primary/20 blur-sm transition-all duration-300 group-hover:w-12 group-hover:opacity-60"
-                  />
-                  <div
-                    className={`relative flex size-14 -rotate-6 items-center justify-center rounded-2xl bg-linear-to-br shadow-[inset_0_2px_0_rgba(255,255,255,0.5),inset_0_-4px_0_rgba(0,0,0,0.15),0_10px_18px_-8px_rgba(2,12,48,0.7)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-0 group-hover:scale-105 sm:size-16 ${art.tile}`}
-                  >
-                    <MainIcon
-                      className={`size-8 drop-shadow-[0_2px_2px_rgba(0,0,0,0.2)] sm:size-9 ${art.iconColor}`}
-                      strokeWidth={1.75}
-                    />
-                  </div>
-                  <span
-                    className={`absolute bottom-2.5 right-1.5 flex size-7 items-center justify-center rounded-full shadow-[0_4px_10px_-2px_rgba(2,12,48,0.5)] ring-[3px] ring-white transition-transform duration-300 group-hover:scale-110 sm:bottom-3 sm:right-2 ${art.badgeBg}`}
-                  >
-                    <BadgeIcon
-                      className={`size-3.5 ${art.badgeColor}`}
-                      strokeWidth={2.75}
-                    />
-                  </span>
-                </div>
-
-                {/* Divider */}
-                <span
-                  aria-hidden
-                  className="h-16 w-px shrink-0 bg-linear-to-b from-transparent via-primary/20 to-transparent"
-                />
-
-                {/* Text + CTA */}
-                <div className="relative min-w-0 flex-1">
-                  <h3 className="font-heading text-base font-extrabold leading-tight text-[rgb(10,32,96)] sm:text-lg">
-                    {card.title}
-                  </h3>
-                  <p className="mb-2.5 mt-0.5 text-[13px] leading-snug text-slate-600">
-                    {card.description}
-                  </p>
-                  {/* Visual button only — the whole card is the link */}
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-linear-to-b from-[#ffd04d] to-highlight px-3.5 text-[13px] font-bold text-primary shadow-[0_6px_14px_-6px_rgba(217,157,8,0.95)] ring-1 ring-highlight-hover/40 transition-all duration-300 group-hover:from-highlight group-hover:to-highlight-hover group-hover:shadow-[0_8px_18px_-6px_rgba(217,157,8,1)]">
-                    {card.buttonText}
-                    <ArrowRight
-                      className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                      strokeWidth={2.75}
-                    />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <Suspense fallback={<AdmissionCardsLoading />}>
+          <AdmissionActionCards />
+        </Suspense>
 
         {/* Highlights strip */}
         <ul className="relative mx-auto mt-4 grid max-w-5xl grid-cols-2 gap-y-2.5 overflow-hidden rounded-xl border border-white/15 bg-[rgba(6,24,82,0.6)] px-3 py-2.5 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)] backdrop-blur-md md:grid-cols-4 md:divide-x md:divide-white/15">

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import Breadcrumb from "@/components/shared/Breadcrumb";
+import { CalendarDays, Newspaper, Tags } from "lucide-react";
+import DirectoryHero, {
+  type DirectoryHeroStat,
+} from "@/components/shared/DirectoryHero";
 import { getNewsArticles } from "@/lib/api/news";
+import { getPublishedAt } from "@/lib/news-date";
 import NewsGrid from "./_ui/NewsGrid";
 
 export const metadata: Metadata = {
@@ -11,17 +15,47 @@ export const metadata: Metadata = {
 
 export default async function NewsPage() {
   const result = await getNewsArticles();
+  const categories = new Set(
+    result.articles
+      .map((article) => article.category?.trim().toLowerCase())
+      .filter(Boolean),
+  ).size;
+  const years = new Set(
+    result.articles
+      .map((article) => getPublishedAt(article).slice(0, 4))
+      .filter(Boolean),
+  ).size;
+  const stats: DirectoryHeroStat[] = [
+    {
+      icon: Newspaper,
+      label: "News articles",
+      value: result.error ? null : result.articles.length,
+      featured: true,
+    },
+    {
+      icon: Tags,
+      label: "Categories",
+      value: result.error ? null : categories,
+    },
+    {
+      icon: CalendarDays,
+      label: "Years covered",
+      value: result.error ? null : years,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
-      <section className="bg-linear-to-r from-primary via-primary/90 to-accent/80 py-12">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="font-heading text-3xl font-bold text-primary-foreground md:text-4xl">
-            All News
-          </h1>
-        </div>
-      </section>
-      <Breadcrumb items={[{ label: "News" }]} />
-      <main className="container mx-auto px-4 py-12">
+      <DirectoryHero
+        breadcrumb="News"
+        eyebrow="Campus stories · Latest updates"
+        eyebrowIcon={Newspaper}
+        title="University"
+        highlight="News"
+        description="Read the latest stories, announcements and achievements from Port City International University."
+        stats={stats}
+      />
+      <main className="relative z-10 container mx-auto -mt-12 px-4 pb-8 md:-mt-14 md:px-8 md:pb-12">
         <NewsGrid {...result} />
       </main>
     </div>

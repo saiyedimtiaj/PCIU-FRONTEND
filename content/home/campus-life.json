@@ -2,9 +2,29 @@
   "libraryImage": "/images/campus-life-library.jpg",
   "sportsImage": "/images/campus-life-sports.jpg",
   "activities": [
-    { "icon": "users", "title": "Clubs & Societies", "description": "60+ student organizations" },
-    { "icon": "trophy", "title": "Sports", "description": "Modern facilities & teams" },
-    { "icon": "home", "title": "Notice", "description": "Safe, comfortable residences" },
-    { "icon": "heart", "title": "Student Welfare", "description": "Support & wellness services" }
+    {
+      "icon": "users",
+      "title": "Clubs & Forums",
+      "description": "student organizations",
+      "href": "/clubs"
+    },
+    {
+      "icon": "trophy",
+      "title": "Sports",
+      "description": "Modern facilities & teams",
+      "href": "/sports"
+    },
+    {
+      "icon": "home",
+      "title": "Notice",
+      "description": "Stay updated with the latest university announcements",
+      "href": "/notices"
+    },
+    {
+      "icon": "heart",
+      "title": "Student Welfare",
+      "description": "Support & wellness services",
+      "href": "/clubs"
+    }
   ]
 }

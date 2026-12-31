@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 export default function EventCarousel({
   images,
@@ -15,7 +15,7 @@ export default function EventCarousel({
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-video items-center justify-center bg-primary/5 text-primary/40">
+      <div className="flex h-[clamp(10rem,42vw,26rem)] items-center justify-center bg-primary/5 text-primary/40">
         <CalendarDays aria-hidden="true" className="h-12 w-12" />
       </div>
     );
@@ -23,7 +23,7 @@ export default function EventCarousel({
 
   return (
     <div
-      className="relative aspect-video overflow-hidden bg-muted"
+      className="relative h-[clamp(10rem,42vw,26rem)] overflow-hidden bg-muted"
       role="region"
       aria-label={`${title} photos`}
     >
@@ -36,13 +36,18 @@ export default function EventCarousel({
             key={`${image}-${index}`}
             className="relative h-full w-full shrink-0"
           >
-            <Image
+            <FallbackImage
               src={image}
               alt={`${title} photo ${index + 1}`}
               fill
               sizes="(min-width: 1024px) 960px, 100vw"
-              className="object-contain"
-              priority={index === 0}
+              className="object-cover"
+              preload={index === 0}
+              fallback={
+                <div className="absolute inset-0 flex items-center justify-center bg-primary/5 text-primary/40">
+                  <CalendarDays aria-hidden="true" className="h-12 w-12" />
+                </div>
+              }
             />
           </div>
         ))}

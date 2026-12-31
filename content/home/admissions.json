@@ -8,30 +8,22 @@
     {
       "icon": "clipboard-check",
       "title": "Apply Now",
-      "description": "Start your application for year admission",
-      "buttonText": "Start Application",
-      "href": "/admission/apply"
+      "description": "Start your application for year admission"
     },
     {
       "icon": "graduation-cap",
       "title": "Scholarships",
-      "description": "Explore merit and need-based financial aid options",
-      "buttonText": "View Scholarships",
-      "href": "/admission?section=scholarship"
+      "description": "Explore merit and need-based financial aid options"
     },
     {
       "icon": "folder-down",
       "title": "Documents Required",
-      "description": "Check the required documents for your application",
-      "buttonText": "View Required",
-      "href": "/admission?section=documents-required"
+      "description": "Check the required documents for your application"
     },
     {
       "icon": "credit-card",
       "title": "Need help with tuition?",
-      "description": "We offer flexible payment plans and financial assistance.",
-      "buttonText": "View Tuition & Fees",
-      "href": "/admission?section=tuition-fees"
+      "description": "We offer flexible payment plans and financial assistance."
     }
   ],
   "highlights": [

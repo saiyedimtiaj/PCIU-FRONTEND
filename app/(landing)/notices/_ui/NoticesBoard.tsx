@@ -12,7 +12,7 @@ import {
   RotateCcw,
   Eye,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -260,145 +260,117 @@ export default function NoticesBoard({
 
   return (
     <div className="space-y-5">
-      <Card className="overflow-hidden border border-border/60 bg-gradient-to-r from-background via-background to-primary/[0.02] shadow-sm">
-        <CardHeader className="border-b border-border/70 bg-muted/20 px-3 py-2.5 sm:px-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-                <ListFilter className="h-4 w-4" />
-              </div>
-              <CardTitle className="text-base font-semibold sm:text-lg">
-                Filter notices
-              </CardTitle>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="rounded-full border border-primary/10 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary sm:text-sm">
-                {filteredNotices.length} notice
-                {filteredNotices.length === 1 ? "" : "s"} found
-              </div>
-              {hasActiveFilters && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResetFilters}
-                >
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Reset
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-3 sm:p-4">
-          <div className="flex flex-wrap gap-3">
-            <div className="min-w-[180px] flex-1 basis-[220px] space-y-1.5 lg:flex-[2_1_260px]">
-              <label className="text-xs font-medium text-foreground sm:text-sm">
-                Search
-              </label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  aria-label="Search notices"
-                  placeholder="Search titles, categories, departments"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  className="h-10 pl-10"
-                />
-              </div>
-            </div>
+      <div
+        role="search"
+        className="rounded-2xl border border-border bg-card p-3 shadow-lg sm:p-4"
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.6fr)_repeat(4,minmax(0,1fr))]">
+          <label className="relative sm:col-span-2 lg:col-span-1">
+            <span className="sr-only">Search notices</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label="Search notices"
+              placeholder="Search titles, categories, departments..."
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              className="pl-10"
+            />
+          </label>
 
-            <div className="min-w-[140px] flex-1 basis-[150px] space-y-1.5">
-              <label className="text-xs font-medium text-foreground sm:text-sm">
-                Category
-              </label>
-              <Select
-                value={selectedCategory}
-                onValueChange={(value) =>
-                  value && handleCategoryChange(value as NoticeCategory)
-                }
-              >
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All">All Categories</SelectItem>
-                  {categoryOptions.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <Select
+            value={selectedCategory}
+            onValueChange={(value) =>
+              value && handleCategoryChange(value as NoticeCategory)
+            }
+          >
+            <SelectTrigger aria-label="Filter by category">
+              <SelectValue className="min-w-0 truncate text-left" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All">All categories</SelectItem>
+              {categoryOptions.map((category) => (
+                <SelectItem key={category} value={category}>
+                  {category}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            <div className="min-w-[140px] flex-1 basis-[150px] space-y-1.5">
-              <label className="text-xs font-medium text-foreground sm:text-sm">
-                Department
-              </label>
-              <Select
-                value={selectedDepartment}
-                onValueChange={(value) =>
-                  setSelectedDepartment(value ?? "All Departments")
-                }
-              >
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All Departments">
-                    All Departments
-                  </SelectItem>
-                  {departmentOptions.map((department) => (
-                    <SelectItem key={department} value={department}>
-                      {department}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <Select
+            value={selectedDepartment}
+            onValueChange={(value) =>
+              setSelectedDepartment(value ?? "All Departments")
+            }
+          >
+            <SelectTrigger aria-label="Filter by department">
+              <SelectValue className="min-w-0 truncate text-left" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All Departments">All departments</SelectItem>
+              {departmentOptions.map((department) => (
+                <SelectItem key={department} value={department}>
+                  {department}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            <div className="min-w-[120px] flex-1 basis-[130px] space-y-1.5">
-              <label className="text-xs font-medium text-foreground sm:text-sm">
-                Year
-              </label>
-              <Select
-                value={selectedYear}
-                onValueChange={(value) => {
-                  setSelectedYear(value ?? "All Years");
-                  setCurrentPage(1);
-                }}
-              >
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Year" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All Years">All Years</SelectItem>
-                  {yearOptions.map((year) => (
-                    <SelectItem key={year} value={String(year)}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <Select
+            value={selectedYear}
+            onValueChange={(value) => {
+              setSelectedYear(value ?? "All Years");
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger aria-label="Filter by year">
+              <SelectValue className="min-w-0 truncate text-left" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="All Years">All years</SelectItem>
+              {yearOptions.map((year) => (
+                <SelectItem key={year} value={String(year)}>
+                  {year}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            <div className="min-w-[150px] flex-1 basis-[150px] space-y-1.5">
-              <label className="text-xs font-medium text-foreground sm:text-sm">
-                Notice date
-              </label>
-              <Input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => {
-                  setSelectedDate(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="h-10"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          <Input
+            type="date"
+            value={selectedDate}
+            onChange={(event) => {
+              setSelectedDate(event.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Filter by notice date"
+          />
+        </div>
+
+        <div className="mt-3 flex flex-col gap-3 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            <ListFilter aria-hidden="true" className="size-4" />
+            <span>
+              <strong className="font-semibold text-foreground">
+                {filteredNotices.length}
+              </strong>{" "}
+              notice{filteredNotices.length === 1 ? "" : "s"} found
+            </span>
+          </p>
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              className="h-9 self-start text-muted-foreground sm:self-auto"
+              onClick={handleResetFilters}
+            >
+              <RotateCcw aria-hidden="true" />
+              Reset filters
+            </Button>
+          )}
+        </div>
+      </div>
 
       <div className="space-y-5">
         <Card className="overflow-hidden border-border/70 shadow-sm">

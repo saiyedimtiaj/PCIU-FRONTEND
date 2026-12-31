@@ -243,9 +243,6 @@ export interface AdmissionCard {
   icon: IconName;
   title: string;
   description: string;
-  buttonText: string;
-  /** Destination route for the card's call-to-action button. */
-  href: string;
 }
 
 export interface AdmissionHighlight {
@@ -305,6 +302,7 @@ export interface CampusActivity {
   icon: IconName;
   title: string;
   description: string;
+  href: string;
 }
 
 export interface CampusLifeContent {

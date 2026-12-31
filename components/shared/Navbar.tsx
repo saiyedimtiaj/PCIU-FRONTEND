@@ -1,8 +1,8 @@
-import { getFaculties } from "@/app/(landing)/department/_actions/faculties";
+import { getNavbarData } from "@/lib/api/navbar";
 import NavbarClient from "./NavbarClient";
 
 export default async function Navbar() {
-  const fetchedFaculties = await getFaculties();
+  const { menus, socialLinks } = await getNavbarData();
 
-  return <NavbarClient fetchedFaculties={fetchedFaculties} />;
+  return <NavbarClient menus={menus} socialLinks={socialLinks} />;
 }
